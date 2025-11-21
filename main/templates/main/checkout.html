@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout | Vetri Spices</title>
+    <style>
+      body { background: #f4fff6; color: #222; font-family: sans-serif;}
+      .checkout-container { max-width: 450px; margin:70px auto 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 32px #0001; padding:34px 31px 40px 21px; text-align: center;}
+      .checkout-title { color:#2670ae;font-size:1.38rem; margin-bottom:22px; font-weight:800;}
+      .razorpay-payment-button { background:#14bc72;color:#fff;padding:14px 30px;border:none;font-size:1.13rem;border-radius:8px;cursor:pointer;font-weight:700;}
+      .pay-success {color:#05b357;font-size:1.25rem;}
+      .pay-error {color:#d44218;font-size:1.18rem;}
+    </style>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <div class="checkout-container">
+        <div class="checkout-title">Complete Payment</div>
+        <div style="margin-bottom:9px;">Total: <b style="color:#158838;font-size:1.2rem;">₹{{ amount }}</b></div>
+        {% if error %}
+            <div class="pay-error">{{ error }}</div>
+        {% endif %}
+        <form id="rzp-form">
+            <button id="rzp-btn" type="button" class="razorpay-payment-button">Pay with Test Card</button>
+        </form>
+    </div>
+    <script>
+        var options = {
+            "key": "{{ razorpay_key }}", // Enter the Key ID generated from the Dashboard
+            "amount": "{{ amount|floatformat:0 }}00", // Amount in paise
+            "currency": "INR",
+            "name": "Vetri Spices Checkout",
+            "order_id": "{{ order_id }}",
+            "handler": function (response){
+                // After payment, redirect to success page with params
+                window.location.href = "{% url 'payment_success' %}?payment_id=" + response.razorpay_payment_id;
+            },
+            // No prefill — so no phone/email required
+            "theme": { "color": "#16b590" }
+        };
+        document.getElementById('rzp-btn').onclick = function(e){
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+            e.preventDefault();
+        }
+    </script>
+</body>
+</html>

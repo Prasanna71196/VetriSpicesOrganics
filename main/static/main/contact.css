@@ -1,0 +1,113 @@
+body {
+    background: #888 !important; /* Dimmed background */
+     font-family: 'Helvetica', Arial, sans-serif;
+}
+
+/* Center and style the form */
+.contact-main {
+    min-height: 68vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 44px;
+    padding-bottom: 40px;
+}
+.contact-form {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 7px 55px rgba(20,24,56,0.12);
+    width: 400px;
+    max-width: 93vw;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 36px 32px 32px 32px;
+}
+.contact-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #253e61;
+    text-align: center;
+    margin-bottom: 15px;
+    margin-top: 2px;
+    letter-spacing: 1px;
+}
+.contact-form label {
+    font-size: 1.05rem;
+    color: #283E51;
+    font-weight: 700;
+    margin-bottom: 3px;
+    margin-top: 3px;
+}
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+    border-radius: 7px;
+    border: 1.5px solid #a2a9b7;
+    background: #f5f7fa;
+    padding: 9px 11px;
+    font-size: 1rem;
+    color: #222;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.21s, box-shadow 0.21s;
+}
+.contact-form input:focus,
+.contact-form select:focus,
+.contact-form textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 1.5px #93bafc57;
+}
+.contact-form textarea {
+    resize: vertical;
+    min-height: 94px;
+}
+
+.contact-submit-btn {
+    background: linear-gradient(90deg, #4176fa 40%, #3576c0 95%);
+    color: #fff;
+    font-weight: 700;
+    border: none;
+    border-radius: 9px;
+    font-size: 1.13rem;
+    padding: 13px 0;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 2px 16px #4176fa2e;
+    letter-spacing: 1px;
+    transition: background 0.17s, color 0.17s;
+}
+.contact-submit-btn:hover {
+    background: linear-gradient(90deg, #3576c0 20%, #4176fa 80%);
+    color: #fffae5;
+}
+
+@media (max-width: 480px) {
+    .contact-form {
+        padding: 16px 6px 22px 6px;
+        width: 97vw;
+    }
+    .contact-main {
+        padding-top: 20px;
+    }
+    .contact-title { font-size: 1.13rem; }
+}
+
+.contact-success {
+    background: #eafbe2;
+    color: #15803d;
+    border: 1.5px solid #94d9a2;
+    padding: 10px 10px;
+    text-align: center;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1.01rem;
+    margin-bottom: 13px;
+}
+.contact-form .errorlist {
+    color: #d7263d;
+    margin: 0 0 3px 0;
+    font-size: 0.97rem;
+    padding-left: 0;
+    list-style: none;
+}

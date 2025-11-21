@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ article.title }}</title>
+    <link rel="stylesheet" href="{% static 'main/home.css' %}">
+     <link rel="stylesheet" href="{% static 'main/modal.css' %}">
+    <link rel="stylesheet" href="{% static 'main/article1.css' %}">
+</head>
+<body style="background: #f8fafc;">
+    <!-- Navbar -->
+    <nav class="main-navbar">
+        <div class="navbar-logo">Vetri<span>Spices</span></div>
+        <ul class="navbar-links">
+            {% for link in navbar_links %}
+                <li class="nav-item{% if link.has_dropdown %} dropdown{% endif %}">
+                    <a href="{{ link.url }}">{{ link.name }}</a>
+                    {% if link.has_dropdown %}
+                        <ul class="dropdown-content">
+                        {% for option in link.dropdown_options.all %}
+                            <li><a href="{{ option.url }}">{{ option.name }}</a></li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        <div class="navbar-actions">
+            <button class="login-btn" type="button" onclick="showModal('login-modal')">Login/Register</button>
+            <button class="theme-toggle"><span class="theme-icon"></span></button>
+            <a class="cart-icon" href="#"><span>🛒</span><span class="cart-count">{{ cart_count }}</span></a>
+        </div>
+    </nav>
+
+    <main class="article-main">
+        <div class="article-content-container">
+            <h1 class="article-title">{{ article.title }}</h1>
+            {% if article.subtitle %}
+            <h2 class="article-subtitle">{{ article.subtitle }}</h2>
+            {% endif %}
+
+            {# First image after subtitle, centered #}
+            {% if article.images.first %}
+            <div class="article-main-image-wrap">
+                <img src="{{ article.images.first.image.url }}" alt="" class="article-main-image">
+                {% if article.images.first.caption %}
+                <div class="main-image-caption">{{ article.images.first.caption }}</div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {# Article content sections #}
+            {% for section in article.sections.all %}
+                {% if section.heading %}
+                <h2 class="article-section-heading">{{ section.heading }}</h2>
+                {% endif %}
+                {% if section.content %}
+                <div class="article-section-content">{{ section.content|linebreaksbr }}</div>
+                {% endif %}
+            {% endfor %}
+
+            {# Additional images (after sections content) #}
+            {% if article.images.count > 1 %}
+            <div class="article-image-group">
+                {% for img in article.images.all|slice:'1:' %}
+                    <img src="{{ img.image.url }}" alt="" class="article-image">
+                    {% if img.caption %}
+                    <div class="image-caption">{{ img.caption }}</div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-row">
+            <div class="footer-col contact-footer">
+                <div class="footer-title highlight">Have Any Queries?</div>
+                {% for contact in footer_contacts %}
+                <div class="footer-contact-line">
+                    {% if contact.icon %}<img src="{{ contact.icon.url }}" class="footer-contact-icon">{% endif %}
+                    {{ contact.line }}
+                </div>
+                {% endfor %}
+            </div>
+            {% for section in footer_sections %}
+            <div class="footer-col">
+                <div class="footer-title">{{ section.title }}</div>
+                <ul class="footer-links">
+                    {% for link in section.links.all %}
+                    <li>
+                        {% if link.url %}
+                        <a href="{{ link.url }}">{{ link.text }}</a>
+                        {% else %}
+                        {{ link.text }}
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="footer-social-row">
+            <span>Follow Us On</span>
+            {% for icon in footer_social %}
+            <a href="{{ icon.url }}" target="_blank"><img src="{{ icon.icon.url }}" class="footer-social-icon"></a>
+            {% endfor %}
+        </div>
+    </footer>
+    
+<!-- Login Modal -->
+<div id="login-modal" class="modal-bg" style="display:none;">
+    <div class="modal-card">
+        <span class="modal-close" onclick="hideModal('login-modal')">&times;</span>
+        <h2 class="modal-title">Login</h2>
+        <form id="login-form" method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <label>Email</label>
+            <input name="username" type="email" required>
+            <label>Password</label>
+            <input name="password" type="password" required>
+            <button type="submit" class="modal-btn">Login</button>
+        </form>
+        <div class="modal-bottom-link">
+            Don't have an account? <a href="#" onclick="switchModal('login-modal','register-modal')">Register here</a>
+        </div>
+    </div>
+</div>
+
+<!-- Register Modal -->
+<div id="register-modal" class="modal-bg" style="display:none;">
+    <div class="modal-card">
+        <span class="modal-close" onclick="hideModal('register-modal')">&times;</span>
+        <h2 class="modal-title">Register</h2>
+        <form id="register-form" method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+            <label>Name</label>
+            <input name="name" type="text" required>
+            <label>Email</label>
+            <input name="email" type="email" required>
+            <label>Password</label>
+            <input name="password1" type="password" required>
+            <button type="submit" class="modal-btn">Register</button>
+        </form>
+        <div class="modal-bottom-link">
+            Already have an account? <a href="#" onclick="switchModal('register-modal','login-modal')">Login here</a>
+        </div>
+    </div>
+</div>
+<script>
+function showModal(id) {
+    document.getElementById(id).style.display = 'flex';
+}
+function hideModal(id) {
+    document.getElementById(id).style.display = 'none';
+}
+function switchModal(hideid, showid) {
+    hideModal(hideid);
+    showModal(showid);
+}
+window.onclick = function(event) {
+    // Click outside modal to close
+    var modals = document.querySelectorAll(".modal-bg");
+    modals.forEach(function(modal){
+        if(event.target === modal) modal.style.display = "none";
+    });
+};
+</script>
+    <script src="{% static 'main/home.js' %}" defer></script>
+</body>
+</html>

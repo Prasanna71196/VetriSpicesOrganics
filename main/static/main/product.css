@@ -1,0 +1,94 @@
+/* FILTER Styling - keeps it simple but modern */
+.filter-section {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+}
+.filter-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 7px 30px #233d6920;
+    padding: 28px 36px 32px;
+    width: 78%;
+    max-width: 950px;
+    margin-bottom: 42px;
+}
+.filter-row {
+    display: flex;
+    align-items: center;
+    gap: 27px;
+    margin-bottom: 16px;
+}
+.filter-row-bottom {
+    justify-content: space-between;
+}
+.filter-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.filter-field label {
+    font-size: 1rem;
+    color: #27364c;
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+.filter-field input[type="text"],
+.filter-field select,
+.filter-field input[type="number"] {
+    background: #f7fafd;
+    border: 1px solid #b9c2d2;
+    border-radius: 7px;
+    padding: 9px 12px;
+    color: #1b273c;
+    font-size: 0.98rem;
+}
+.price-field { flex: 1.2; }
+.price-sliders { display: flex; align-items: center; gap: 11px; }
+.apply-filters-btn {
+    padding: 12px 26px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #2363f7, #3576c0);
+    color: #fff; font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 7px 21px #2749be33;
+    transition: background 0.12s;
+}
+.apply-filters-btn:hover { background: #1548b2; color:#ffe; }
+
+/* PRODUCTS GRID */
+.products-section {
+    padding: 36px 32px 63px 32px;
+}
+.products-grid {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+.product-card {
+    display: flex;
+    justify-content: center;
+}
+.no-products {
+    color: #222;
+    text-align: center;
+    font-size: 1.19rem;
+    padding: 70px 0;
+}
+
+/* Responsive Tweaks */
+@media (max-width: 1100px) {
+    .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filter-card { width: 94%; padding: 20px 12px 19px; }
+}
+@media (max-width: 700px) {
+    .products-section { padding: 18px 2px 32px 2px; }
+    .products-grid { grid-template-columns: 1fr; }
+    .filter-card { padding: 10px 1vw 19px 1vw; width: 99vw; }
+    .filter-row { flex-direction: column; gap: 15px; }
+    .apply-filters-btn { align-self: flex-end; margin-top: 12px;}
+}

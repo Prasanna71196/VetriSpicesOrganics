@@ -1,0 +1,382 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vetri Spices and Organics - Home</title>
+    <link rel="stylesheet" href="{% static 'main/home.css' %}">
+     <link rel="stylesheet" href="{% static 'main/modal.css' %}">
+    <script src="{% static 'main/home.js' %}" defer></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="main-navbar">
+        <div class="navbar-logo">Vetri<span>Spices</span></div>
+        <ul class="navbar-links">
+            {% for link in navbar_links %}
+                <li class="nav-item{% if link.has_dropdown %} dropdown{% endif %}">
+                    <a href="{{ link.url }}">{{ link.name }}</a>
+                    {% if link.has_dropdown %}
+                        <ul class="dropdown-content">
+                        {% for option in link.dropdown_options.all %}
+                            <li><a href="{{ option.url }}">{{ option.name }}</a></li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        <div class="navbar-actions">
+            <button class="login-btn" type="button" onclick="showModal('login-modal')">Login/Register</button>
+            <button class="theme-toggle"><span class="theme-icon"></span></button>
+           <a class="cart-icon" href="{% url 'cart' %}">
+    <span>🛒</span>
+    <span class="cart-count">{{ cart_count }}</span>
+    <div class="cart-hover-summary" style="display:none"></div>
+</a>
+
+        </div>
+    </nav>
+
+<section class="banner">
+    <div class="banner-content">
+        {% for section in banner_sections %}
+            <h1>{{ section.title }}</h1>
+            <p>{{ section.subtitle }}</p>
+            <a href="{{ section.button_url }}" class="shop-now-btn">{{ section.button_text }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="banner-slider">
+        <div class="slider-wrapper">
+            {% for img in slider_images %}
+                <img src="{{ img.image.url }}" class="slider-img" alt="Vetri Spices">
+            {% endfor %}
+        </div>
+    </div>
+</section>
+<!-- Filter Section -->
+<section class="filter-section">
+    <div class="filter-card">
+        <div class="filter-row">
+            <div class="filter-field">
+                <label>Search</label>
+                <input type="text" id="searchInput" placeholder="Search spices...">
+            </div>
+
+            <div class="filter-field">
+                <label>Type</label>
+                <select id="typeSelect">
+                    <option value="all">All</option>
+                    <option value="veg">Veg</option>
+                    <option value="nonveg">Non Veg</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label>Category</label>
+                <select id="categorySelect">
+                    <option value="all">All</option>
+                    <option value="blended">Blended</option>
+                    <option value="organic">Organic</option>
+                    <option value="regional">Regional</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-row filter-row-bottom">
+            <div class="filter-field price-field">
+                <label>Price range</label>
+                <div class="price-sliders">
+                    <input type="range" id="minPrice" min="{{ min_price }}" max="{{ max_price }}" value="{{ min_price }}">
+                    <input type="range" id="maxPrice" min="{{ min_price }}" max="{{ max_price }}" value="{{ max_price }}">
+                </div>
+                <div class="price-labels">
+                    <span id="priceLabel">{{ min_price }} - {{ max_price }}</span>
+                </div>
+            </div>
+
+            <button id="applyFiltersBtn" class="apply-filters-btn">Apply filters</button>
+        </div>
+    </div>
+</section>
+
+<!-- Products list (will be filtered by JS) -->
+<section class="products-section">
+    <div id="productsContainer" class="products-grid">
+        {% for product in products %}
+            {% with default_variant=product.variants.all.0 %}
+            <div class="product-card"
+                 data-product-id="{{ product.id }}"
+                 data-type="{{ product.product_type }}"
+                 data-category="{{ product.category }}"
+                 data-top-rated="{{ product.is_top_rated|yesno:'1,0' }}"
+                 data-name="{% if default_variant %}{{ default_variant.title|lower }}{% else %}{{ product.name|lower }}{% endif %}"
+                 data-price="{% if default_variant %}{{ default_variant.price }}{% endif %}">
+                <div class="product-inner">
+
+                    {% if product.is_top_rated %}
+                    <div class="tag-top-rated">Top Rated</div>
+                    {% endif %}
+
+                    <div class="product-image-wrap">
+                        {% if default_variant and default_variant.image %}
+                        <img src="{{ default_variant.image.url }}"
+                             alt="{{ default_variant.title }}"
+                             class="product-image"
+                             data-role="variant-image">
+                        {% elif product.image %}
+                        <img src="{{ product.image.url }}"
+                             alt="{{ product.name }}"
+                             class="product-image"
+                             data-role="variant-image">
+                        {% endif %}
+                    </div>
+
+                    <div class="product-body">
+                        <h3 class="product-title" data-role="variant-title">
+                            {% if default_variant and default_variant.title %}{{ default_variant.title }}{% else %}{{ product.name }}{% endif %}
+                        </h3>
+                        <p class="product-desc" data-role="variant-desc">
+                            {% if default_variant and default_variant.description %}{{ default_variant.description }}{% endif %}
+                        </p>
+
+                        <div class="product-price-row">
+                            <span class="currency">₹</span>
+                            <span class="product-price" data-role="variant-price">
+                                {% if default_variant %}{{ default_variant.price }}{% else %}0{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="product-rating" data-role="variant-rating">
+                            {% if default_variant and default_variant.rating %}
+                                {{ default_variant.rating }} ★
+                            {% endif %}
+                        </div>
+
+                        <div class="product-sizes" data-role="sizes">
+                            {% for v in product.variants.all %}
+                                <button class="size-pill{% if v.is_default %} active{% endif %}"
+                                        data-size-label="{{ v.size_label }}"
+                                        data-title="{{ v.title }}"
+                                        data-desc="{{ v.description }}"
+                                        data-price="{{ v.price }}"
+                                        data-image="{% if v.image %}{{ v.image.url }}{% endif %}"
+                                        data-rating="{{ v.rating }}">
+                                    {{ v.size_label }}
+                                </button>
+                            {% endfor %}
+                        </div>
+
+                   {% if product.slug %}
+    <a href="{% url 'product_detail' slug=product.slug %}"
+       class="buy-now-btn"
+       onclick="addAndGoToDetail(event, '{{ product.id }}', '{% url 'product_detail' slug=product.slug %}'); return false;">
+       Buy Now
+    </a>
+{% else %}
+    <button class="buy-now-btn" disabled>Buy Now</button>
+{% endif %}
+
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+        {% empty %}
+            <p class="no-products">No products added yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+
+<!-- Popular Products Section -->
+<section class="popular-section">
+    <h2 class="section-title">Popular Products</h2>
+    <div class="popular-grid">
+        {% for product in popular_products %}
+        <div class="popular-card">
+            <div class="popular-highlight">
+                <span>{{ product.highlight }}</span>
+            </div>
+            <img src="{{ product.image.url }}" alt="{{ product.title }}" class="popular-image">
+            <div class="popular-info">
+                <h4 class="popular-title">{{ product.title }}</h4>
+                <p class="popular-desc">{{ product.description }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+
+<!-- Dietary Need Section -->
+<section class="dietary-section">
+    <h2 class="section-title">Shop By Dietary Need</h2>
+    <div class="dietary-grid">
+        {% for product in dietary_products %}
+        <div class="dietary-card">
+            <img src="{{ product.image.url }}" alt="{{ product.title }}" class="dietary-image">
+            <h4 class="dietary-title">{{ product.title }}</h4>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+<footer class="site-footer">
+    <div class="footer-row">
+        <!-- Contact column -->
+        <div class="footer-col contact-footer">
+            <div class="footer-title highlight">Have Any Queries?</div>
+            {% for contact in footer_contacts %}
+                <div class="footer-contact-line">
+                    {% if contact.icon %}<img src="{{ contact.icon.url }}" class="footer-contact-icon">{% endif %}
+                    {{ contact.line }}
+                </div>
+            {% endfor %}
+        </div>
+        <!-- Other sections (About Us, Legal, etc) -->
+        {% for section in footer_sections %}
+        <div class="footer-col">
+            <div class="footer-title">{{ section.title }}</div>
+            <ul class="footer-links">
+                {% for link in section.links.all %}
+                    <li>
+                        {% if link.url %}
+                            <a href="{{ link.url }}">{{ link.text }}</a>
+                        {% else %}
+                            {{ link.text }}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="footer-social-row">
+        <span>Follow Us On</span>
+        {% for icon in footer_social %}
+            <a href="{{ icon.url }}" target="_blank"><img src="{{ icon.icon.url }}" class="footer-social-icon"></a>
+        {% endfor %}
+    </div>
+</footer>
+<!-- Login Modal -->
+<div id="login-modal" class="modal-bg" style="display:none;">
+    <div class="modal-card">
+        <span class="modal-close" onclick="hideModal('login-modal')">&times;</span>
+        <h2 class="modal-title">Login</h2>
+        <form id="login-form" method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <label>Email</label>
+            <input name="username" type="email" required>
+            <label>Password</label>
+            <input name="password" type="password" required>
+            <button type="submit" class="modal-btn">Login</button>
+        </form>
+        <div class="modal-bottom-link">
+            Don't have an account? <a href="#" onclick="switchModal('login-modal','register-modal')">Register here</a>
+        </div>
+    </div>
+</div>
+
+<!-- Register Modal -->
+<div id="register-modal" class="modal-bg" style="display:none;">
+    <div class="modal-card">
+        <span class="modal-close" onclick="hideModal('register-modal')">&times;</span>
+        <h2 class="modal-title">Register</h2>
+        <form id="register-form" method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+            <label>Name</label>
+            <input name="name" type="text" required>
+            <label>Email</label>
+            <input name="email" type="email" required>
+            <label>Password</label>
+            <input name="password1" type="password" required>
+            <button type="submit" class="modal-btn">Register</button>
+        </form>
+        <div class="modal-bottom-link">
+            Already have an account? <a href="#" onclick="switchModal('register-modal','login-modal')">Login here</a>
+        </div>
+    </div>
+</div>
+<div id="cart-toast" style="display:none;position:fixed;bottom:30px;right:30px;padding:20px 32px;background:#18b484;color:white;border-radius:9px;z-index:9999;font-size:1.18rem;">Added to cart!</div>
+
+<script>
+
+    function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+    function addAndGoToDetail(event, productId, detailUrl) {
+    event.preventDefault();
+    fetch("{% url 'add_to_cart' %}", {
+        method: "POST",
+       headers: {
+    "X-CSRFToken": getCookie('csrftoken'),
+    "Content-Type": "application/x-www-form-urlencoded"
+},
+        body: `product_id=${productId}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.success){
+            let toast = document.getElementById('cart-toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 1200);
+            document.querySelector('.cart-count').innerText = data.cart_count;
+            // After updating cart, redirect to product details
+            window.location.href = detailUrl;
+        }
+    });
+}
+function showModal(id) {
+    document.getElementById(id).style.display = 'flex';
+}
+function hideModal(id) {
+    document.getElementById(id).style.display = 'none';
+}
+function switchModal(hideid, showid) {
+    hideModal(hideid);
+    showModal(showid);
+}
+window.onclick = function(event) {
+    // Click outside modal to close
+    var modals = document.querySelectorAll(".modal-bg");
+    modals.forEach(function(modal){
+        if(event.target === modal) modal.style.display = "none";
+    });
+};
+
+
+document.querySelector('.cart-icon').addEventListener('mouseenter', function(){
+    fetch("{% url 'cart_summary' %}")
+    .then(response => response.json())
+    .then(data => {
+        let summary = '';
+        if(data.summary.length === 0){
+            summary = '<div class="cart-item">Cart is empty.</div>';
+        } else {
+            data.summary.forEach(function(item){
+                summary += `<div class="cart-item">${item.name} × ${item.qty}</div>`;
+            });
+        }
+        document.querySelector('.cart-hover-summary').innerHTML = summary;
+    });
+});
+
+
+
+</script>
+
+</body>
+</html>

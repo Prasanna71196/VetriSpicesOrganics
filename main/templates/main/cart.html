@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Your Cart | Vetri Spices</title>
+    <link rel="stylesheet" href="{% static 'main/home.css' %}">
+    <link rel="stylesheet" href="{% static 'main/cart.css' %}">
+    <style>
+        body { background: #fff; color: #223; margin: 0; }
+        .main-navbar { box-shadow: none !important; background: #233c50; }
+        .cart-main { max-width: 760px; margin: 38px auto 40px auto; padding: 28px 22px 32px 22px; background: #fff; border-radius: 17px; }
+        .cart-title { color: #235ea8; text-align: center; margin-bottom: 32px; font-size: 2rem; font-weight: 900; letter-spacing: 1px; }
+        .cart-table { width: 100%; border-collapse: separate; border-spacing: 0 13px; background: transparent;}
+        .cart-table th, .cart-table td { text-align: center; color: #162d3b; font-size: 1.13rem; }
+        .cart-table th { background: none; color: #f18b09; font-size: 1.13rem; font-weight: 900; }
+        .cart-table td { background: #f9fafb; border-radius: 10px; vertical-align: middle; padding: 9px 2px; }
+        .cart-prod-img { vertical-align: middle; margin-right: 12px; border-radius: 7px; border: 1.5px solid #eee;}
+        .qty-dec, .qty-inc, .remove-btn { padding: 5px 12px; margin: 0 3px; border: none; border-radius: 5px; background: #18b484; color: #fff; font-size: 1.02rem; cursor: pointer; }
+        .qty-dec:hover, .qty-inc:hover, .remove-btn:hover { background: #2268cb; }
+        .subtotal, #cart-total { color: #21722b; font-weight: 800;}
+        #cart-total { font-size: 1.16rem;}
+        .qty-val { color: #213caa; font-weight: 700; padding: 0 9px;}
+        @media (max-width:760px) {
+            .cart-main { padding: 10px 3vw;}
+            .cart-table th, .cart-table td { font-size: 1rem;}
+        }
+        .footer-title, .footer-contact-line, .footer-links a, .footer-social-row span, .footer-social-row a { color:#fff !important;}
+        .footer-title.highlight { color: #ff9900 !important;}
+        .footer-social-row { text-align: center;}
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="main-navbar" style="box-shadow: none !important;">
+        <div class="navbar-logo" style="color: #eafc57;"><span style="color:#3882ff">Vetri</span>Spices</div>
+        <ul class="navbar-links">
+            {% for link in navbar_links %}
+            <li class="nav-item{% if link.has_dropdown %} dropdown{% endif %}">
+                <a href="{{ link.url }}" style="color: #fff;">{{ link.name }}</a>
+                {% if link.has_dropdown %}
+                <ul class="dropdown-content">
+                    {% for option in link.dropdown_options.all %}
+                    <li><a href="{{ option.url }}" style="color: #fff;">{{ option.name }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="navbar-actions">
+            <button class="login-btn" type="button" onclick="showModal('login-modal')" style="color: #234; background:#fefeaf;">Login/Register</button>
+            <button class="theme-toggle"><span class="theme-icon"></span></button>
+            <a class="cart-icon" href="{% url 'cart' %}"><span>🛒</span><span class="cart-count" style="color: #fff;">{{ cart_count }}</span></a>
+        </div>
+    </nav>
+
+    <main class="cart-main">
+        <h1 class="cart-title">Your Cart</h1>
+        {% if cart_items %}
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Qty</th>
+                        <th>Amount</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr data-product-id="{{ item.id }}">
+                        <td>
+                            {% if item.image %}
+                                <img src="{{ item.image }}" class="cart-prod-img" width="50">
+                            {% endif %}
+                            <span style="color:#191979;font-weight:600;">{{ item.name }}</span>
+                        </td>
+                        <td style="color:#116833;"><b>₹{{ item.price }}</b></td>
+                        <td>
+                            <button class="qty-dec">-</button>
+                            <span class="qty-val">{{ item.qty }}</span>
+                            <button class="qty-inc">+</button>
+                        </td>
+                        <td class="subtotal"><b>₹{{ item.subtotal }}</b></td>
+                        <td><button class="remove-btn" style="background:#ff3333;">Remove</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" style="text-align:right;color:#1537b9;font-weight:900;"><b>Total:</b></td>
+                        <td id="cart-total"><b>₹{{ total }}</b></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+            <form method="POST" action="{% url 'checkout' %}" style="text-align:center;margin-top:24px;">
+    {% csrf_token %}
+    <button type="submit" class="checkout-btn" style="padding:14px 40px;font-size:1.13rem;
+      background:#16b590;color:white;border:none;border-radius:8px;font-weight:700;letter-spacing:.5px;cursor:pointer;">
+      Proceed to Checkout
+    </button>
+</form>
+
+        {% else %}
+            <p style="color:#b61616;text-align:center;font-size:1.17rem;font-weight:700;">Your cart is empty.</p>
+        {% endif %}
+    </main>
+    <!-- Footer -->
+    <footer class="site-footer" style="background:#111;">
+        <div class="footer-row">
+            <div class="footer-col contact-footer">
+                <div class="footer-title highlight">Have Any Queries?</div>
+                {% for contact in footer_contacts %}
+                    <div class="footer-contact-line">
+                        {% if contact.icon %}<img src="{{ contact.icon.url }}" class="footer-contact-icon">{% endif %}
+                        {{ contact.line }}
+                    </div>
+                {% endfor %}
+            </div>
+            {% for section in footer_sections %}
+            <div class="footer-col">
+                <div class="footer-title">{{ section.title }}</div>
+                <ul class="footer-links">
+                    {% for link in section.links.all %}
+                    <li>
+                        {% if link.url %}
+                            <a href="{{ link.url }}">{{ link.text }}</a>
+                        {% else %}
+                            {{ link.text }}
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="footer-social-row">
+            <span>Follow Us On</span>
+            {% for icon in footer_social %}
+            <a href="{{ icon.url }}" target="_blank"><img src="{{ icon.icon.url }}" class="footer-social-icon"></a>
+            {% endfor %}
+        </div>
+    </footer>
+
+    <!-- Cart JS Logic -->
+    <script>
+        // Quantity and remove logic
+        document.querySelectorAll('.qty-inc').forEach(btn => {
+            btn.onclick = function(){
+                updateCartQty(btn.closest('tr').dataset.productId, 1);
+            };
+        });
+        document.querySelectorAll('.qty-dec').forEach(btn => {
+            btn.onclick = function(){
+                updateCartQty(btn.closest('tr').dataset.productId, -1);
+            };
+        });
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.onclick = function(){
+                updateCartQty(btn.closest('tr').dataset.productId, 0, true);
+            };
+        });
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function updateCartQty(productId, delta, remove=false) {
+            fetch("{% url 'update_cart' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie('csrftoken'),
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: `product_id=${productId}&delta=${delta}&remove=${remove}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success){
+                    location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

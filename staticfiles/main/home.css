@@ -1,0 +1,191 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #222;
+    color: #eee;
+}
+
+.main-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #283E51, #485563);
+    padding: 0 32px;
+    height: 70px;
+}
+
+.navbar-logo {
+    font-size: 2em;
+    font-family: monospace;
+    color: #fffa72;
+    letter-spacing: 3px;
+}
+.navbar-logo span { color: #fff; }
+
+.navbar-links {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    padding: 0;
+    margin: 0;
+}
+
+.nav-item {
+    position: relative;
+}
+.nav-item a {
+    color: #fffc;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 1.16em;
+    padding: 12px 4px;
+    border-radius: 5px;
+    transition: background 0.2s, color 0.2s;
+}
+.nav-item a:hover {
+    background: #ffeb3b22;
+    color: #ffe600;
+}
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #283E51;
+    min-width: 190px;
+    box-shadow: 0 6px 24px rgba(34,34,34,0.07);
+    border-radius: 0 0 10px 10px;
+    z-index: 100;
+}
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+.dropdown-content li a {
+    display: block;
+    padding: 12px 22px;
+    color: #fff;
+    background: none;
+    font-size: 1em;
+}
+
+/* Navbar actions */
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+.login-btn {
+    background: none;
+    color: #ffee32;
+    border: 2px solid #ffee32;
+    border-radius: 15px;
+    padding: 7px 23px;
+    font-size: 1.11em;
+    cursor: pointer;
+    transition: background .18s, color .18s;
+}
+.login-btn:hover { background: #ffee32; color: #283E51; }
+.theme-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    height: 38px;
+    width: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.theme-icon {
+    width: 24px; height: 24px;
+    display: block;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffeb3b 60%, #283E51 40%);
+}
+.cart-icon {
+    color: #ffee32;
+    text-decoration: none;
+    font-size: 1.4em;
+    position: relative;
+}
+.cart-count {
+    background: #f44;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 0.85em;
+    padding: 0 7px;
+    position: absolute;
+    right: -15px; top: -7px;
+}
+
+/* Banner Section */
+.banner {
+    display: flex;
+    justify-content: space-between;
+    padding: 62px 48px;
+    background: #111;
+}
+.banner-content {
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+.banner-content h1 {
+    font-size: 3em;
+    font-weight: 900;
+    margin: 0;
+    color: #fffa;
+}
+.banner-content p {
+    font-size: 1.2em;
+    margin-bottom: 18px;
+    color: #ccc;
+}
+.shop-now-btn {
+    background: #f7a811;
+    color: #222;
+    font-weight: bold;
+    padding: 16px 42px;
+    font-size: 1.15em;
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, box-shadow 0.18s;
+}
+.shop-now-btn:hover {
+    background: #ffeb3b;
+    color: #111;
+    box-shadow: 0 2px 12px #f7a81166;
+}
+
+/* Slider */
+.banner-slider {
+    width: 48%;
+    max-width: 640px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+.slider-wrapper {
+    display: flex;
+    transition: transform 1.2s cubic-bezier(.55,.07,.62,.99);
+    width: 100%;
+}
+.slider-img {
+    border-radius: 20px;
+    margin-right: 18px;
+    width: 220px;
+    height: 280px;
+    object-fit: cover;
+    box-shadow: 0 9px 25px #180c1bcc;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .banner { flex-direction: column; padding: 24px 12px; }
+    .banner-content, .banner-slider { width: 100%; max-width: none; }
+    .slider-img { width: 160px; height: 190px; }
+}
